@@ -1,79 +1,92 @@
-// The screenshot scenes behind ?shot=start|play|end. Each one plays the real rules forward from a
-// fresh world for a fixed number of steps, steered by a simple autopilot (look ahead each way the
-// paddle could move, keep clear of blocks, chase the lowest coin when that is safe), so the frame
-// is what a short game really looks like and the same seed always gives the same frame.
-import { FIELD, PLAYER, STEP } from './config.js';
-import { EVENT_OVER, KIND_BLOCK } from './world.js';
-import { SCREEN_OVER, SCREEN_PLAY, SCREEN_TITLE } from './render.js';
+// Staged screenshot scenes behind ?shot=cover|boss|draft|over. Each plays the real game from wave
+// 1 with the autopilot (seeded, so it replays exactly), scores every frame of the stretch it is
+// after, then replays the run to the best frame and freezes there. Nothing is drawn that the
+// game itself did not produce.
+import { STEP } from './config.js';
+import { autopilotCommand } from './autopilot.js';
+import { chooseUpgrade } from './director.js';
+import { recordScore } from './highscores.js';
 
-const START_SECONDS = 5;
-const PLAY_SECONDS = 26;
-const END_LIMIT_SECONDS = 600;
-/**
- * How far ahead, in seconds, the autopilot checks each way it could move: the play scene's pilot
- * looks well ahead and keeps all its lives; the end scene's looks only a moment ahead, so it is
- * caught out once the blocks speed up, as a hurried player is.
- */
-const HORIZON_PLAY = 0.7;
-const HORIZON_END = 0.25;
-const SAMPLE = 1 / 30;
-const DIRECTIONS = [0, -1, 1];
-/** Extra room, each side, it keeps between the paddle and a block. */
-const MARGIN = 10;
+const PREFER = ['deepHalo', 'wideHalo', 'twinBarrel', 'coolCore', 'quickTrigger', 'hotRounds', 'secondWind', 'ricochet', 'grazeEngine', 'burnDash'];
 
-/** Seconds until moving in `direction` (-1, 0, 1) runs the paddle into a block; Infinity when it never does. */
-function timeToHit(state, direction, horizon) {
-  const player = state.player;
-  for (let t = SAMPLE; t <= horizon; t += SAMPLE) {
-    const x = Math.min(FIELD.width - player.width, Math.max(0, player.x + direction * PLAYER.speed * t));
-    for (let index = 0; index < state.items.length; index += 1) {
-      const item = state.items[index];
-      if (!item.active || item.kind !== KIND_BLOCK) continue;
-      const y = item.y + item.speed * t;
-      if (y + item.height > player.y && y < player.y + player.height && item.x < x + player.width + MARGIN && item.x + item.width > x - MARGIN) return t;
-    }
-  }
-  return Infinity;
+/** How busy and readable a frame is: many kinds on screen, a full halo, loot and callouts. */
+function intensity(s) {
+  const p = s.player;
+  if (s.mode !== 'play' || s.banner || p.inv > 0) return -1;
+  const kinds = new Set(s.enemies.map((e) => e.kind)).size;
+  const flung = s.pshots.filter((x) => x.fling).length;
+  const offCentre = Math.hypot(p.x - 640, p.y - 440) > 330 ? 120 : 0;
+  return kinds * 25 + Math.min(s.enemies.length, 30) * 3 + Math.min(s.ebullets.length, 240) * 0.5 + s.halo.length * 8
+    + Math.min(flung, 20) * 2 + s.popups.length * 3 + s.pickups.length * 15 + (s.combo >= 6 ? 30 : 0) - offCentre;
 }
 
-/** Of the safe ways to move, the one toward the lowest coin (or the centre); else the one that is hit last. */
-function autopilot(state, horizon) {
-  const player = state.player;
-  let coin = null;
-  for (let index = 0; index < state.items.length; index += 1) {
-    const item = state.items[index];
-    if (item.active && item.kind !== KIND_BLOCK && (coin === null || item.y > coin.y)) coin = item;
-  }
-  const target = coin === null ? FIELD.width / 2 : coin.x + coin.width / 2;
-  const centre = player.x + player.width / 2;
-  const wanted = target > centre + 8 ? 1 : target < centre - 8 ? -1 : 0;
-  let best = wanted;
-  let bestTime = timeToHit(state, wanted, horizon);
-  for (let index = 0; index < DIRECTIONS.length && bestTime !== Infinity; index += 1) {
-    const time = timeToHit(state, DIRECTIONS[index], horizon);
-    if (time > bestTime) {
-      bestTime = time;
-      best = DIRECTIONS[index];
-    }
-  }
+/** How each scene drives the bot, which waves it rates, and how it rates a frame. */
+const SCENES = {
+  cover: {
+    style: { flingHeat: 0.92, caution: 1.1 }, maxSteps: 60 * 420, untilWave: 13,
+    rate: (s) => (s.wave.number < 8 ? -1 : intensity(s)),
+  },
+  boss: {
+    style: { flingHeat: 0.85, caution: 1.2 }, maxSteps: 60 * 420, untilWave: 11,
+    rate: (s) => {
+      const boss = s.enemies.find((e) => e.boss);
+      if (!boss || boss.intro > 0 || s.wave.number !== 10 || s.player.inv > 0) return -1;
+      const frac = boss.hp / boss.maxHp;
+      return Math.min(s.ebullets.length, 260) + (boss.phase >= 1 ? 80 : 0) + (frac > 0.38 && frac < 0.62 ? 400 : 0) + s.halo.length * 8 + s.enemies.length * 6 + s.popups.length * 3;
+    },
+  },
+  draft: {
+    style: { flingHeat: 0.75, caution: 1.2 }, maxSteps: 60 * 460, stopAtDraft: 7,
+    rate: () => -1,
+  },
+  over: {
+    style: { flingHeat: 0.97, caution: 0.6 }, maxSteps: 60 * 1200, stopAtOver: true,
+    rate: () => -1,
+  },
+};
+
+function pickCard(state) {
+  const cards = state.draft.cards;
+  let best = 0;
+  cards.forEach((id, i) => { if (PREFER.indexOf(id) < PREFER.indexOf(cards[best])) best = i; });
   return best;
 }
 
-/**
- * Set `world` to the named scene (start, play or end; any other name is start) and return the
- * screen to draw over it and the best score to show.
- */
-export function stageShot(name, world) {
+/** Run the scene's bot for up to `limit` steps; returns the best-rated step, or stops early. */
+function play(world, scene, limit) {
+  const state = world.state;
+  let bestStep = -1;
+  let bestRate = -1;
+  for (let i = 0; i < limit; i += 1) {
+    if (state.mode === 'draft') {
+      if (scene.stopAtDraft && state.wave.number >= scene.stopAtDraft) return { stop: i };
+      chooseUpgrade(state, pickCard(state));
+    }
+    if (state.mode === 'over') {
+      if (scene.stopAtOver && state.hitstop <= 0) return { stop: i };
+    }
+    if (scene.untilWave && state.wave.number >= scene.untilWave) break;
+    world.step(STEP, autopilotCommand(state, scene.style));
+    const r = scene.rate(state);
+    if (r > bestRate) { bestRate = r; bestStep = i + 1; }
+  }
+  return { best: bestStep };
+}
+
+/** Stage scene `name` in `world`; returns the view to draw (screen, game-over table, best). */
+export function stageShot(name, world, scores) {
+  const scene = SCENES[name] ?? SCENES.cover;
   world.reset();
-  if (name !== 'play' && name !== 'end') {
-    for (let index = 0; index < START_SECONDS / STEP; index += 1) world.step(STEP, 0, true);
-    return { screen: SCREEN_TITLE, best: 0 };
+  const first = play(world, scene, scene.maxSteps);
+  if (first.best !== undefined && first.best > 0) {
+    world.reset();
+    play(world, scene, first.best);
   }
-  const limit = name === 'end' ? END_LIMIT_SECONDS : PLAY_SECONDS;
-  const horizon = name === 'end' ? HORIZON_END : HORIZON_PLAY;
-  for (let index = 0; index < limit / STEP; index += 1) {
-    if (world.step(STEP, autopilot(world.state, horizon), false) & EVENT_OVER) break;
+  const state = world.state;
+  state.shake = 0;
+  if (state.mode === 'over') {
+    const over = recordScore(scores, { name: 'YOU', score: state.score, wave: state.wave.number }, false);
+    return { screen: 'over', over, best: over.table[0].score };
   }
-  const over = world.state.lives === 0;
-  return { screen: over ? SCREEN_OVER : SCREEN_PLAY, best: world.state.score };
+  return { screen: 'play', over: null, best: scores[0].score };
 }
