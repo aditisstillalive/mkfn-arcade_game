@@ -142,7 +142,7 @@ export function drawEnemyIcon(ctx, def, x, y, t) {
   ctx.save();
   ctx.translate(x, y);
   ctx.lineJoin = 'round';
-  SHAPES[def.shape](ctx, def.radius, def.color, t, { def, angle: 0 }, Math.PI / 2);
+  SHAPES[def.shape](ctx, Math.min(def.radius, 17), def.color, t, { def, angle: 0 }, Math.PI / 2);
   ctx.restore();
 }
 

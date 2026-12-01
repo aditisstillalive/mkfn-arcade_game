@@ -122,9 +122,9 @@ export function updateHalo(state, dt) {
   let burstNow = false;
   for (const h of state.halo) {
     h.heat += rate * dt;
-    // Held bullets spread evenly around the ring, easing toward their slot.
     if (h.heat >= 1) burstNow = true;
   }
+  // Held bullets spread evenly around the ring, easing toward their slot.
   state.halo.forEach((h, index) => {
     const slot = state.haloSpin + (index / Math.max(1, count)) * Math.PI * 2;
     let d = slot - h.a;

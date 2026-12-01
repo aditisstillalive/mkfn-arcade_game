@@ -4,8 +4,8 @@
 // library and no network. Its one rule: enemy bullets that graze your halo are caught and orbit
 // you, each one +1 to the multiplier; held bullets heat up, so you fling them back (right click)
 // before the halo bursts. Ten enemy kinds, three bosses, fifteen authored waves then endless
-// escalation, seven power-ups, a ten-card upgrade draft, synthesized sound, a local high-score
-// table. screenshots/ holds four real renders of the game's own code, staged by ?shot= scenes in
+// escalation, seven power-ups, a ten-card upgrade draft with a sector map, synthesized sound, a
+// local high-score table with run stats. screenshots/ holds four real renders of the game's own code, staged by ?shot= scenes in
 // which the built-in autopilot plays a seeded run (tools/shoot.mjs takes them).
 //
 // This program hands the entry in: it copies game/ and screenshots/ beside it into the output
@@ -56,7 +56,8 @@ function handIn(): void {
   const shots = readdirSync(join(out, 'screenshots')).filter((name) => !name.startsWith('.')).sort();
   const text = new TextDecoder().decode(dossier);
   const cut = /Cut at|left out/.test(text);
-  console.log(`HALOCLAST: ${sources.length} source files, ${sourceBytes} bytes (text cap ${CAPS.text_max_bytes})`);
+  const room = CAPS.text_max_bytes - sourceBytes;
+  console.log(`HALOCLAST: ${sources.length} source files, ${sourceBytes} bytes (text cap ${CAPS.text_max_bytes}, ${room} bytes of room)`);
   console.log(`screenshots: ${shots.join(', ')}`);
   console.log(`dossier.json: ${dossier.byteLength} bytes${cut ? ' (the text cap cut some source)' : ', every source whole'}`);
 }

@@ -6,10 +6,9 @@ import { ENEMY_KINDS } from '../data/enemies.js';
 import { haloRadius } from '../player.js';
 import { multiplier } from '../scoring.js';
 import { paintBackdrop } from './backdrop.js';
-import { drawEnemy, drawPlayer, drawHalo, drawEnemyBullet, drawPlayerShot, drawGem, drawPickup, drawWarp, glow } from './sprites.js';
+import { drawEnemy, drawEnemyIcon, drawPlayer, drawHalo, drawEnemyBullet, drawPlayerShot, drawGem, drawPickup, drawWarp, glow } from './sprites.js';
 import { drawHud } from './hud.js';
 import { drawTitle, drawPaused, drawDraft, drawGameOver } from './screens.js';
-import { drawEnemyIcon } from './sprites.js';
 
 export function createRenderer(canvas) {
   const ctx = canvas.getContext('2d');

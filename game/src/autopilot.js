@@ -4,13 +4,11 @@
 // of trouble.
 import { FIELD, PLAYER } from './config.js';
 import { BULLET_KINDS } from './data/enemies.js';
-import { haloRadius } from './player.js';
 
 export function autopilotCommand(state, style = {}) {
   const p = state.player;
   const flingHeat = style.flingHeat ?? 0.7;
   const caution = style.caution ?? 1;
-  const hr = haloRadius(state);
   const haloOpen = p.haloOff <= 0 && state.halo.length < p.build.haloCapacity;
   let fx = 0;
   let fy = 0;

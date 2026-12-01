@@ -38,7 +38,7 @@ const SCENES = {
     },
   },
   draft: {
-    style: { flingHeat: 0.75, caution: 1.2 }, maxSteps: 60 * 460, stopAtDraft: 7,
+    style: { flingHeat: 0.75, caution: 1.2 }, maxSteps: 60 * 600, stopAtDraft: 12,
     rate: () => -1,
   },
   over: {

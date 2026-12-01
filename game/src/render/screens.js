@@ -2,6 +2,7 @@
 // and the game-over screen with final score, run stats and the high-score table.
 import { FIELD, FONT, MONO, PALETTE } from '../config.js';
 import { UPGRADES } from '../data/upgrades.js';
+import { drawUpgradeArt, drawSectorMap } from './cards.js';
 import { ENEMY_KINDS } from '../data/enemies.js';
 import { WAVES } from '../data/waves.js';
 import { BOSSES } from '../data/bosses.js';
@@ -85,7 +86,7 @@ export function draftCardRects(count) {
   const h = 330;
   const gap = 40;
   const x0 = (W - (w * count + gap * (count - 1))) / 2;
-  return Array.from({ length: count }, (_, i) => ({ x: x0 + i * (w + gap), y: 210, w, h }));
+  return Array.from({ length: count }, (_, i) => ({ x: x0 + i * (w + gap), y: 212, w, h }));
 }
 
 /** The next authored wave's roster as sprite icons with counts; new kinds are flagged NEW. */
@@ -104,17 +105,18 @@ function drawIncoming(ctx, state, t, drawIcon) {
   for (const [kind, n] of counts) {
     const def = ENEMY_KINDS[kind];
     drawIcon(ctx, def, x, y, t);
-    text(ctx, `×${n}`, x + def.radius + 8, y + 7, 18, '#fff', 'left', 900);
+    text(ctx, `×${n}`, x + 26, y + 7, 18, '#fff', 'left', 900);
     text(ctx, def.label, x - 14, y + 34, 11, def.color, 'left', 800);
-    if (def.intro === state.wave.number + 1) text(ctx, 'NEW', x - 14, y - 22, 11, PALETTE.gold, 'left', 900);
+    if (def.intro === state.wave.number + 1) text(ctx, 'NEW', x + 26, y - 14, 12, PALETTE.gold, 'left', 900);
     x += 150;
   }
 }
 
 export function drawDraft(ctx, state, t, drawIcon) {
   veil(ctx, 0.55);
-  text(ctx, `WAVE ${state.wave.number} CLEAR · CHOOSE AN UPGRADE`, W / 2, 140, 40, '#fff', 'center', 900);
-  text(ctx, 'press 1 · 2 · 3 or click a card', W / 2, 178, 18, PALETTE.muted, 'center', 600);
+  drawSectorMap(ctx, state.wave.number, 240, 84, W - 480);
+  text(ctx, `WAVE ${state.wave.number} CLEAR · CHOOSE AN UPGRADE`, W / 2, 154, 40, '#fff', 'center', 900);
+  text(ctx, 'press 1 · 2 · 3 or click a card', W / 2, 188, 18, PALETTE.muted, 'center', 600);
   const ranks = state.player.build.ranks;
   const rects = draftCardRects(state.draft.cards.length);
   state.draft.cards.forEach((id, i) => {
@@ -127,11 +129,13 @@ export function drawDraft(ctx, state, t, drawIcon) {
     ctx.fillRect(r.x, r.y + lift, r.w, 6);
     text(ctx, `[${i + 1}]`, r.x + 18, r.y + lift + 38, 20, hue, 'left', 900);
     ctx.beginPath();
-    ctx.arc(r.x + r.w / 2, r.y + lift + 110, 50, 0, Math.PI * 2);
+    ctx.arc(r.x + r.w / 2, r.y + lift + 110, 62, 0, Math.PI * 2);
+    ctx.fillStyle = 'rgba(255,255,255,0.04)';
+    ctx.fill();
     ctx.strokeStyle = hue;
-    ctx.lineWidth = 4;
+    ctx.lineWidth = 3;
     ctx.stroke();
-    text(ctx, up.icon, r.x + r.w / 2, r.y + lift + 130, 56, hue, 'center', 900, MONO);
+    drawUpgradeArt(ctx, id, r.x + r.w / 2, r.y + lift + 110, hue, t);
     text(ctx, up.name, r.x + r.w / 2, r.y + lift + 205, 26, '#fff', 'center', 900);
     text(ctx, up.text, r.x + r.w / 2, r.y + lift + 240, 16, PALETTE.muted, 'center', 600);
     const have = ranks[id] ?? 0;
@@ -146,9 +150,14 @@ export function drawDraft(ctx, state, t, drawIcon) {
   text(ctx, 'YOUR BUILD', 160, 590, 15, PALETTE.gold, 'left');
   if (owned.length === 0) text(ctx, 'no upgrades yet', 160, 622, 16, PALETTE.muted, 'left', 600);
   owned.forEach((id, i) => {
-    const col = i % 4;
-    const row = Math.floor(i / 4);
-    text(ctx, `${UPGRADES[id].icon} ${UPGRADES[id].name} ${'I'.repeat(ranks[id])}`, 160 + col * 250, 620 + row * 26, 16, '#fff', 'left', 800);
+    // Each owned upgrade as a small copy of its card art, its rank in roman numerals beneath.
+    const cx = 200 + i * 128;
+    ctx.save();
+    ctx.translate(cx, 628);
+    ctx.scale(0.42, 0.42);
+    drawUpgradeArt(ctx, id, 0, 0, PALETTE.rim, t);
+    ctx.restore();
+    text(ctx, `${UPGRADES[id].name} ${'I'.repeat(ranks[id])}`, cx, 668, 11, '#fff', 'center', 800);
   });
   const b = state.player.build;
   text(ctx, `halo r${b.haloRadius} · holds ${b.haloCapacity} · ${b.barrels} barrel${b.barrels > 1 ? 's' : ''} · dmg ${b.shotDamage}`, W - 160, 590, 14, PALETTE.muted, 'right', 600);
