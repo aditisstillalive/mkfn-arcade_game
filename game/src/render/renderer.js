@@ -4,6 +4,7 @@
 import { FIELD, FONT } from '../config.js';
 import { ENEMY_KINDS } from '../data/enemies.js';
 import { haloRadius } from '../player.js';
+import { multiplier } from '../scoring.js';
 import { paintBackdrop } from './backdrop.js';
 import { drawEnemy, drawPlayer, drawHalo, drawEnemyBullet, drawPlayerShot, drawGem, drawPickup, drawWarp, glow } from './sprites.js';
 import { drawHud } from './hud.js';
@@ -56,7 +57,7 @@ export function createRenderer(canvas) {
     for (const e of state.enemies) drawEnemy(ctx, e, t, p);
     for (const s of state.pshots) drawPlayerShot(ctx, s);
     if (state.mode !== 'over' || state.hitstop > 0) {
-      drawHalo(ctx, state, haloRadius(state), t);
+      drawHalo(ctx, state, haloRadius(state), t, multiplier(state));
       drawPlayer(ctx, p, t);
     }
     for (const b of state.ebullets) drawEnemyBullet(ctx, b);

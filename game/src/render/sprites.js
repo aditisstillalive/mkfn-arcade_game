@@ -192,7 +192,7 @@ export function drawPlayer(ctx, p, t) {
 const heatColor = (h) => (h < 0.5 ? PALETTE.halo : h < 0.8 ? PALETTE.haloHot : PALETTE.haloCrit);
 
 /** The halo ring with its capacity ticks and every held bullet in orbit, coloured by heat. */
-export function drawHalo(ctx, state, radius, t) {
+export function drawHalo(ctx, state, radius, t, mult) {
   const p = state.player;
   const cap = p.build.haloCapacity;
   const off = p.haloOff > 0;
@@ -227,6 +227,17 @@ export function drawHalo(ctx, state, radius, t) {
     ctx.arc(x, y, 5.5 + (h.heat > 0.8 ? Math.sin(t * 40) * 1.5 : 0), 0, Math.PI * 2);
     ctx.fillStyle = '#fff';
     ctx.fill();
+  }
+  ctx.globalCompositeOperation = 'source-over';
+  if (mult > 1) {
+    // The multiplier rides under the ring: what you hold is what you are paid.
+    ctx.font = `900 ${mult >= 10 ? 22 : 18}px ${FONT}`;
+    ctx.textAlign = 'center';
+    ctx.lineWidth = 4;
+    ctx.strokeStyle = 'rgba(0,0,0,0.8)';
+    ctx.strokeText(`×${mult}`, 0, radius + 32);
+    ctx.fillStyle = PALETTE.gold;
+    ctx.fillText(`×${mult}`, 0, radius + 32);
   }
   ctx.restore();
 }

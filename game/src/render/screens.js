@@ -157,6 +157,20 @@ export function drawDraft(ctx, state, t, drawIcon) {
   drawIncoming(ctx, state, t, drawIcon);
 }
 
+/** Bars of the points each cleared wave earned; boss waves in gold. */
+function drawWaveChart(ctx, perWave, x, y, w, h) {
+  text(ctx, 'SCORE PER WAVE', x, y, 13, PALETTE.gold, 'left', 900);
+  if (!perWave.length) return;
+  const top = Math.max(...perWave);
+  const bw = Math.min(26, w / perWave.length);
+  perWave.forEach((v, i) => {
+    const bh = Math.max(2, ((h - 30) * v) / top);
+    ctx.fillStyle = (i + 1) % 5 === 0 ? PALETTE.gold : PALETTE.rim;
+    ctx.fillRect(x + i * bw, y + h - bh, bw - 3, bh);
+  });
+  text(ctx, `best wave ${fmt(top)}`, x + w, y, 12, PALETTE.muted, 'right', 700);
+}
+
 /** Game over: the final score large, why the run ended, run stats, and the high-score table. */
 export function drawGameOver(ctx, state, over, t) {
   veil(ctx, 0.72);
@@ -179,9 +193,12 @@ export function drawGameOver(ctx, state, over, t) {
     ['Bullets flung back', s.flung], ['Grazes', s.grazes], ['Halo bursts', s.bursts], ['Accuracy', `${accuracy}%`],
   ];
   rows.forEach(([k, v], i) => {
-    text(ctx, k, 180, 426 + i * 26, 17, PALETTE.muted, 'left', 600);
-    text(ctx, String(v), 570, 426 + i * 26, 17, '#fff', 'right', 900, MONO);
+    const x = i < 5 ? 180 : 395;
+    const y = 426 + (i % 5) * 25;
+    text(ctx, k, x, y, 14, PALETTE.muted, 'left', 600);
+    text(ctx, String(v), x + 195, y, 15, '#fff', 'right', 900, MONO);
   });
+  drawWaveChart(ctx, s.waveScores, 180, 560, 390, 110);
 
   panel(ctx, 680, 360, 450, 330, PALETTE.rimDim);
   text(ctx, 'HIGH SCORES', 710, 394, 17, PALETTE.gold, 'left');

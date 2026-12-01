@@ -28,7 +28,7 @@ export function createWorld(seed) {
       enemies: [], warps: [], ebullets: [], pshots: [], gems: [], pickups: [],
       particles: [], popups: [], rings: [], telegraphs: [],
       score: 0, combo: 0, comboT: 0, bestCombo: 0, maxMult: 1, nextLifeAt: SCORING.firstExtraLife,
-      stats: { kills: 0, caught: 0, flung: 0, fired: 0, hits: 0, grazes: 0, bursts: 0, bossKills: 0, pickups: 0, waves: 0 },
+      stats: { kills: 0, caught: 0, flung: 0, fired: 0, hits: 0, grazes: 0, bursts: 0, bossKills: 0, pickups: 0, waves: 0, waveScores: [], scoreAtWave: 0 },
       wave: null, draft: null, banner: null,
       shake: 0, hitstop: 0, flash: 0, events: [],
     });

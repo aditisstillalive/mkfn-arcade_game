@@ -178,7 +178,7 @@ export function hurtPlayer(state, cause) {
   burst(state, p.x, p.y, '#3df2ff', 30, 300);
   ring(state, p.x, p.y, '#ff2d55', 230, 0.5);
   // Mercy: bullets right on top of the ship are cleared so a hit never chains into a second.
-  state.ebullets = state.ebullets.filter((bl) => Math.hypot(bl.x - p.x, bl.y - p.y) > 220);
+  state.mercy = true;
   popup(state, p.x, p.y - 40, `HIT: ${cause.toUpperCase()}`, '#ff2d55', 1.6, 22);
   if (p.lives <= 0) {
     state.mode = 'over';

@@ -28,6 +28,7 @@ export const BOSSES = [
       ] },
       { below: 0.6, guns: [
         { pattern: 'wall', every: 1.6, count: 16, speed: 180, bullet: 'orb' },
+        { pattern: 'spiral', every: 0.1, arms: 4, turn: 0.19, speed: 150, bullet: 'orb' },
         { pattern: 'needle', every: 0.9, aim: 0.5, speed: 720, bullet: 'needle' },
       ], summon: { kind: 'skitter', every: 4, count: 2 } },
       { below: 0.3, guns: [

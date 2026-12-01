@@ -16,8 +16,10 @@ function intensity(s) {
   const kinds = new Set(s.enemies.map((e) => e.kind)).size;
   const flung = s.pshots.filter((x) => x.fling).length;
   const offCentre = Math.hypot(p.x - 640, p.y - 440) > 330 ? 120 : 0;
-  return kinds * 25 + Math.min(s.enemies.length, 30) * 3 + Math.min(s.ebullets.length, 240) * 0.5 + s.halo.length * 8
-    + Math.min(flung, 20) * 2 + s.popups.length * 3 + s.pickups.length * 15 + (s.combo >= 6 ? 30 : 0) - offCentre;
+  // Callouts on top of the ship would hide the star of the shot.
+  const covered = s.popups.filter((u) => Math.abs(u.x - p.x) < 120 && Math.abs(u.y - p.y) < 70).length * 40;
+  return kinds * 30 + Math.min(s.enemies.length, 30) * 12 + Math.min(s.ebullets.length, 240) * 0.5 + s.halo.length * 8
+    + Math.min(flung, 20) * 2 + s.popups.length * 3 + s.pickups.length * 15 + (s.combo >= 6 ? 30 : 0) - offCentre - covered;
 }
 
 /** How each scene drives the bot, which waves it rates, and how it rates a frame. */
@@ -30,9 +32,9 @@ const SCENES = {
     style: { flingHeat: 0.85, caution: 1.2 }, maxSteps: 60 * 420, untilWave: 11,
     rate: (s) => {
       const boss = s.enemies.find((e) => e.boss);
-      if (!boss || boss.intro > 0 || s.wave.number !== 10 || s.player.inv > 0) return -1;
+      if (!boss || boss.intro > 0 || s.wave.number !== 10 || boss.phase !== 1 || s.player.inv > 0) return -1;
       const frac = boss.hp / boss.maxHp;
-      return Math.min(s.ebullets.length, 260) + (boss.phase >= 1 ? 80 : 0) + (frac > 0.38 && frac < 0.62 ? 400 : 0) + s.halo.length * 8 + s.enemies.length * 6 + s.popups.length * 3;
+      return Math.min(s.ebullets.length, 300) * 2 + (boss.phase >= 1 ? 80 : 0) + (frac > 0.38 && frac < 0.62 ? 400 : 0) + s.halo.length * 8 + s.enemies.length * 6 + s.popups.length * 3;
     },
   },
   draft: {

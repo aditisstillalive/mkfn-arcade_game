@@ -4,6 +4,7 @@ import { FIELD, SCORING } from './config.js';
 import { waveFor, waveScale, sectorName } from './data/waves.js';
 import { UPGRADES } from './data/upgrades.js';
 import { BOSSES } from './data/bosses.js';
+import { ENEMY_KINDS } from './data/enemies.js';
 import { spawnEnemy, spawnBoss } from './enemies.js';
 import { addScore, popup } from './scoring.js';
 import { ring } from './particles.js';
@@ -45,7 +46,9 @@ export function startWave(state, number) {
   queue.sort((a, b) => a.at - b.at);
   state.wave = { number, def, t: 0, queue, scale: waveScale(number), hit: false, clearT: -1, boss: def.boss ?? null };
   const bossName = def.boss !== undefined ? BOSSES[def.boss].name : null;
-  state.banner = { title: bossName ? `WAVE ${number} · WARNING` : `WAVE ${number}`, sub: bossName ?? sectorName(number), t: 2.6, boss: !!bossName };
+  const fresh = def.groups.map((g) => ENEMY_KINDS[g.kind]).find((k) => k.intro === number);
+  const sub = bossName ?? (fresh ? `NEW THREAT: ${fresh.label} · ${fresh.tip}` : sectorName(number));
+  state.banner = { title: bossName ? `WAVE ${number} · WARNING` : `WAVE ${number}`, sub, t: 2.6, boss: !!bossName, fresh: !!fresh };
   state.events.push(bossName ? 'warning' : 'wave');
   if (def.boss !== undefined) spawnBoss(state, def.boss, Math.floor((number - 1) / 15));
 }
@@ -78,6 +81,8 @@ export function updateDirector(state, dt) {
   if (clear && w.clearT < 0) {
     w.clearT = 2.2;
     state.stats.waves = Math.max(state.stats.waves, w.number);
+    state.stats.waveScores.push(state.score - (state.stats.scoreAtWave ?? 0));
+    state.stats.scoreAtWave = state.score;
     for (const b of state.ebullets) state.gems.push({ x: b.x, y: b.y, vx: 0, vy: 0, life: 6, value: 1, homing: true });
     state.ebullets.length = 0;
     for (const g of state.gems) g.homing = true;

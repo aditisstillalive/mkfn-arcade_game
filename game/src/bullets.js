@@ -78,7 +78,6 @@ export function updateEnemyBullets(state, dt) {
     const d = Math.hypot(b.x - p.x, b.y - p.y);
     if (d < PLAYER.coreRadius + b.r * 0.7) {
       hurtPlayer(state, `${b.kind} from ${b.source}`);
-      if (state.mode !== 'play') return;
       continue;
     }
     const def = BULLET_KINDS[b.kind];
@@ -93,7 +92,8 @@ export function updateEnemyBullets(state, dt) {
     }
     keep.push(b);
   }
-  state.ebullets = keep;
+  state.ebullets = state.mercy ? keep.filter((bl) => Math.hypot(bl.x - p.x, bl.y - p.y) > 220) : keep;
+  state.mercy = false;
 }
 
 /** The player's shots and flung bullets fly, bounce (flung ones with Ricochet) and strike enemies. */

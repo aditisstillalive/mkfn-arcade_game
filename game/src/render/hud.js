@@ -154,6 +154,6 @@ function drawBanner(ctx, banner) {
   ctx.fillStyle = banner.boss ? 'rgba(80,0,20,0.55)' : 'rgba(0,10,40,0.5)';
   ctx.fillRect(0, y - 58, FIELD.width, 96);
   text(ctx, banner.title, FIELD.width / 2, y, 54, banner.boss ? PALETTE.danger : '#ffffff', 'center', 900);
-  text(ctx, banner.sub, FIELD.width / 2, y + 30, 20, banner.boss ? PALETTE.gold : PALETTE.rim, 'center', 800);
+  text(ctx, banner.sub, FIELD.width / 2, y + 30, 20, banner.boss || banner.fresh ? PALETTE.gold : PALETTE.rim, 'center', 800);
   ctx.globalAlpha = 1;
 }

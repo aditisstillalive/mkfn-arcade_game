@@ -83,4 +83,4 @@ export const FONT = '"Segoe UI", "DejaVu Sans", "Helvetica Neue", Arial, sans-se
 export const MONO = '"DejaVu Sans Mono", "Consolas", "Menlo", monospace';
 
 /** Where the high-score table lives between visits (this browser only). */
-export const SCORES_KEY = 'haloclast.scores.v1';
+export const SCORES_KEY = 'haloclast.scores.v2';

@@ -3,9 +3,9 @@
 import { SCORES_KEY } from './config.js';
 
 const HOUSE = [
-  { name: 'VEX', score: 1500000, wave: 16 }, { name: 'ORA', score: 900000, wave: 13 }, { name: 'KIP', score: 600000, wave: 11 },
-  { name: 'NYX', score: 400000, wave: 9 }, { name: 'SOL', score: 250000, wave: 7 }, { name: 'ROO', score: 120000, wave: 5 },
-  { name: 'ELM', score: 60000, wave: 4 }, { name: 'ASH', score: 20000, wave: 2 },
+  { name: 'VEX', score: 8000000, wave: 30 }, { name: 'ORA', score: 5000000, wave: 24 }, { name: 'KIP', score: 3000000, wave: 20 },
+  { name: 'NYX', score: 1500000, wave: 16 }, { name: 'SOL', score: 800000, wave: 12 }, { name: 'ROO', score: 400000, wave: 9 },
+  { name: 'ELM', score: 150000, wave: 6 }, { name: 'ASH', score: 50000, wave: 3 },
 ];
 
 export function loadScores() {
