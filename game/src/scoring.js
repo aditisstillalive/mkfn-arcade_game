@@ -36,7 +36,7 @@ export function registerKill(state) {
   state.comboT = SCORING.comboWindow;
   state.bestCombo = Math.max(state.bestCombo, state.combo);
   if (state.combo > 0 && state.combo % SCORING.comboPerTier === 0) {
-    popup(state, state.player.x + 70, state.player.y - 30, `COMBO ${state.combo}!`, '#ff4fd8', 1.1, 24);
+    popup(state, state.player.x + 70, state.player.y - 30, `CHAIN ${state.combo}!`, '#ff4fd8', 1.1, 24);
     state.events.push('combo');
   }
 }

@@ -2,5 +2,5 @@
   { "name": "1-cover.jpg", "query": "?shot=cover&seed=3" },
   { "name": "2-boss.jpg", "query": "?shot=boss&seed=3" },
   { "name": "3-draft.jpg", "query": "?shot=draft&seed=3" },
-  { "name": "4-gameover.jpg", "query": "?shot=over&seed=8" }
+  { "name": "4-gameover.jpg", "query": "?shot=over&seed=13" }
 ]

@@ -53,7 +53,11 @@ function ink(ctx, color, width = 3, fill = 'rgba(8,10,24,0.85)') {
   ctx.fillStyle = fill;
   ctx.fill();
   ctx.strokeStyle = color;
-  ctx.lineWidth = width;
+  ctx.lineWidth = width + 1;
+  ctx.stroke();
+  // A thin white-hot core on the rim keeps every body readable over bullets.
+  ctx.strokeStyle = 'rgba(255,255,255,0.45)';
+  ctx.lineWidth = Math.max(1, width * 0.3);
   ctx.stroke();
 }
 
@@ -192,7 +196,7 @@ export function drawPlayer(ctx, p, t) {
 const heatColor = (h) => (h < 0.5 ? PALETTE.halo : h < 0.8 ? PALETTE.haloHot : PALETTE.haloCrit);
 
 /** The halo ring with its capacity ticks and every held bullet in orbit, coloured by heat. */
-export function drawHalo(ctx, state, radius, t, mult) {
+export function drawHalo(ctx, state, radius, t) {
   const p = state.player;
   const cap = p.build.haloCapacity;
   const off = p.haloOff > 0;
@@ -229,16 +233,6 @@ export function drawHalo(ctx, state, radius, t, mult) {
     ctx.fill();
   }
   ctx.globalCompositeOperation = 'source-over';
-  if (mult > 1) {
-    // The multiplier rides under the ring: what you hold is what you are paid.
-    ctx.font = `900 ${mult >= 10 ? 22 : 18}px ${FONT}`;
-    ctx.textAlign = 'center';
-    ctx.lineWidth = 4;
-    ctx.strokeStyle = 'rgba(0,0,0,0.8)';
-    ctx.strokeText(`×${mult}`, 0, radius + 32);
-    ctx.fillStyle = PALETTE.gold;
-    ctx.fillText(`×${mult}`, 0, radius + 32);
-  }
   ctx.restore();
 }
 

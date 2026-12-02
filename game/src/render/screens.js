@@ -122,7 +122,7 @@ export function drawDraft(ctx, state, t, drawIcon) {
   state.draft.cards.forEach((id, i) => {
     const up = UPGRADES[id];
     const r = rects[i];
-    const lift = Math.sin(t * 3 + i) * 4;
+    const lift = 0;
     const hue = ['#7cf7ff', '#ffd23f', '#ff4fd8'][i];
     panel(ctx, r.x, r.y + lift, r.w, r.h, hue);
     ctx.fillStyle = hue;
@@ -160,7 +160,7 @@ export function drawDraft(ctx, state, t, drawIcon) {
     text(ctx, `${UPGRADES[id].name} ${'I'.repeat(ranks[id])}`, cx, 668, 11, '#fff', 'center', 800);
   });
   const b = state.player.build;
-  text(ctx, `halo r${b.haloRadius} · holds ${b.haloCapacity} · ${b.barrels} barrel${b.barrels > 1 ? 's' : ''} · dmg ${b.shotDamage}`, W - 160, 590, 14, PALETTE.muted, 'right', 600);
+  text(ctx, `halo size ${b.haloRadius} · holds ${b.haloCapacity} bullets · ${b.barrels} barrel${b.barrels > 1 ? 's' : ''} · shot damage ${b.shotDamage}`, W - 160, 590, 14, PALETTE.muted, 'right', 600);
   ctx.fillStyle = 'rgba(255,255,255,0.12)';
   ctx.fillRect(160, 680, W - 320, 1);
   drawIncoming(ctx, state, t, drawIcon);
@@ -197,7 +197,7 @@ export function drawGameOver(ctx, state, over, t) {
   text(ctx, 'RUN STATS', 180, 394, 17, PALETTE.gold, 'left');
   const accuracy = s.fired ? Math.round((100 * (s.shotHits ?? 0)) / s.fired) : 0;
   const rows = [
-    ['Waves cleared', s.waves], ['Enemies destroyed', s.kills], ['Bosses destroyed', s.bossKills],
+    ['Waves cleared', s.waves], ['Enemies killed', s.kills], ['Bosses destroyed', s.bossKills],
     ['Max multiplier', `×${state.maxMult}`], ['Best chain', state.bestCombo], ['Bullets caught', s.caught],
     ['Bullets flung back', s.flung], ['Grazes', s.grazes], ['Halo bursts', s.bursts], ['Accuracy', `${accuracy}%`],
   ];
@@ -205,7 +205,7 @@ export function drawGameOver(ctx, state, over, t) {
     const x = i < 5 ? 180 : 395;
     const y = 426 + (i % 5) * 25;
     text(ctx, k, x, y, 14, PALETTE.muted, 'left', 600);
-    text(ctx, String(v), x + 195, y, 15, '#fff', 'right', 900, MONO);
+    text(ctx, typeof v === 'number' ? fmt(v) : String(v), x + 195, y, 15, '#fff', 'right', 900, MONO);
   });
   drawWaveChart(ctx, s.waveScores, 180, 560, 390, 110);
 
@@ -215,14 +215,14 @@ export function drawGameOver(ctx, state, over, t) {
     const mine = i === over.place;
     if (mine) {
       ctx.fillStyle = 'rgba(255,210,63,0.18)';
-      ctx.fillRect(694, 406 + i * 34, 422, 30);
+      ctx.fillRect(694, 408 + i * 30, 422, 27);
     }
     const c = mine ? PALETTE.gold : '#fff';
-    text(ctx, `${i + 1}.`, 730, 428 + i * 34, 19, c, 'right', 900, MONO);
-    text(ctx, r.name, 744, 428 + i * 34, 19, c, 'left', 900, MONO);
-    text(ctx, `W${r.wave}`, 900, 428 + i * 34, 16, PALETTE.muted, 'right', 700, MONO);
-    text(ctx, fmt(r.score), 1100, 428 + i * 34, 19, mine ? PALETTE.gold : PALETTE.rim, 'right', 900, MONO);
+    text(ctx, `${i + 1}.`, 730, 428 + i * 30, 18, c, 'right', 900, MONO);
+    text(ctx, r.name, 744, 428 + i * 30, 18, c, 'left', 900, MONO);
+    text(ctx, `W${r.wave}`, 900, 428 + i * 30, 15, PALETTE.muted, 'right', 700, MONO);
+    text(ctx, fmt(r.score), 1100, 428 + i * 30, 18, mine ? PALETTE.gold : PALETTE.rim, 'right', 900, MONO);
   });
-  if (over.place >= 0) text(ctx, `NEW HIGH SCORE · RANK ${over.place + 1}`, 905, 685, 15, PALETTE.gold, 'center', 900);
+  if (over.place >= 0) text(ctx, `NEW HIGH SCORE · RANK ${over.place + 1}`, 905, 668, 15, PALETTE.gold, 'center', 900);
   if (Math.floor(t * 2) % 2 === 0) text(ctx, 'PRESS R, SPACE OR CLICK TO PLAY AGAIN', W / 2, 740, 26, '#fff', 'center', 900);
 }

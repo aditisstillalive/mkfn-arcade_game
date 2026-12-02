@@ -94,7 +94,7 @@ export function flingHalo(state) {
     });
   });
   state.stats.flung += count;
-  popup(state, p.x, p.y - 70, `FLING ${count}  x${locked}`, '#ffd23f', 1.2, 26);
+  popup(state, p.x, p.y - 70, `FLING ${count} · ×${locked}`, '#ffd23f', 1.2, 26);
   state.halo.length = 0;
   state.events.push('fling');
   state.shake = Math.max(state.shake, 6);

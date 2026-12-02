@@ -1,5 +1,5 @@
 // The heads-up display: score and multiplier top centre, ships top left, wave top right, the
-// boss bar, the halo/heat gauge, combo meter, power-up timers and the wave banner.
+// boss bar, the halo/heat gauge, chain meter, power-up timers and the wave banner.
 import { FIELD, FONT, PALETTE, POWER, SCORING } from '../config.js';
 import { POWERUPS } from '../data/powerups.js';
 import { multiplier } from '../scoring.js';
@@ -74,7 +74,7 @@ function drawBossBar(ctx, state) {
   const x = (FIELD.width - w) / 2;
   const y = FIELD.hudTop + 8;
   text(ctx, boss.boss.name, x, y + 4, 15, boss.def.color, 'left', 900);
-  text(ctx, `PHASE ${boss.phase + 1}/${boss.boss.phases.length}`, x + w, y + 4, 13, PALETTE.muted, 'right');
+  text(ctx, `PHASE ${boss.phase + 1}/${boss.boss.phases.length}`, x + w, y + 4, 15, boss.phase > 0 ? PALETTE.gold : '#ffffff', 'right', 900);
   ctx.fillStyle = 'rgba(0,0,0,0.65)';
   ctx.fillRect(x, y + 10, w, 12);
   ctx.fillStyle = boss.def.color;
@@ -117,6 +117,8 @@ function drawCombo(ctx, state) {
   if (state.combo < 2) return;
   const x = FIELD.width / 2;
   const y = FIELD.height - 46;
+  ctx.fillStyle = 'rgba(3,4,12,0.7)';
+  ctx.fillRect(x - 104, y - 26, 208, 46);
   text(ctx, `${state.combo} CHAIN`, x, y, 22, '#ff4fd8', 'center', 900);
   ctx.fillStyle = 'rgba(255,79,216,0.25)';
   ctx.fillRect(x - 90, y + 8, 180, 5);
@@ -129,6 +131,8 @@ function drawPowers(ctx, state) {
   let x = FIELD.width - 34;
   const y = FIELD.height - 44;
   const dashReady = p.dashCd <= 0;
+  ctx.fillStyle = 'rgba(3,4,12,0.7)';
+  ctx.fillRect(x - 100, y - 4, 112, 30);
   text(ctx, dashReady ? 'DASH READY' : 'DASH', x, y + 16, 13, dashReady ? PALETTE.rim : PALETTE.muted, 'right', 900);
   x -= 110;
   for (const key of Object.keys(p.power)) {

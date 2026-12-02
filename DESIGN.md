@@ -19,13 +19,13 @@ up (white, amber, red) and, if held too long, break loose as hostile shots again
 whole halo toward the cursor as a piercing volley: kills by flung bullets pay x(bullets flung). Carrying
 more is the risk; the payout is the reward.
 
-Other scoring that pays for risk: graze points for near misses, a combo chain (kills inside 1.6 s),
+Other scoring that pays for risk: graze points for near misses, a kill chain (kills inside 1.6 s),
 point-blank kill bonus, no-hit wave bonus.
 
 ## Depth pillars (each gets one screenshot)
 - **Cover (shot 1): the most intense moment.** Late wave, 15+ enemies of 4+ kinds, a dense bullet field, a
   full gold halo of caught bullets around the ship, a fling volley in flight, explosions, +score popups,
-  COMBO and xMULT callouts, a power-up capsule on the floor, the full HUD (score top centre, lives top
+  CHAIN and ×MULT callouts, a power-up capsule on the floor, the full HUD (score top centre, lives top
   left, wave top right, halo/heat gauge, power-up timers). No empty background: hex-lattice floor, nebula,
   arena rim lights.
 - **Shot 2: boss wave.** A named boss with a health bar and phase pips, its signature bullet pattern, new
@@ -33,7 +33,7 @@ point-blank kill bonus, no-hit wave bonus.
 - **Shot 3: upgrades.** The between-sector upgrade draft (3 cards, with ranks and stats) over the live arena,
   plus the build so far listed: proves a run-building layer.
 - **Shot 4: game over.** FINAL SCORE large, the high-score table with the new entry highlighted, run stats
-  (waves, kills, max multiplier, bullets caught, best combo, accuracy) and "R to restart".
+  (waves, kills, max multiplier, bullets caught, best chain, accuracy) and "R to restart".
 
 ## Content (data-driven, game/src/data/)
 - enemies.js: 10 kinds, each a row (hp, speed, shape, colour, behaviour, weapon, score).

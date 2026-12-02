@@ -156,7 +156,7 @@ export function updateEnemies(state, dt) {
       if (g.timer <= 0) {
         g.timer += g.gun.every;
         if (state.ebullets.length > BULLET_BUDGET * (e.boss ? 1.4 : 1)) continue;
-        emitPattern(state, g.gun, e.x, e.y, aim, g.mem, scale, e.def.label.toLowerCase());
+        emitPattern(state, g.gun, e.x, e.y, aim, g.mem, scale, e.def.label.toLowerCase(), e.boss ? e.r * 0.9 : 0);
       }
     }
     if (e.def.spawns) {

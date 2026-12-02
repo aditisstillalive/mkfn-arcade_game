@@ -22,11 +22,26 @@ function intensity(s) {
     + Math.min(flung, 20) * 2 + s.popups.length * 3 + s.pickups.length * 15 + (s.combo >= 6 ? 30 : 0) - offCentre - covered;
 }
 
+/** The cover wants a fling a beat old: a golden fan clear of the halo, already striking enemies. */
+function counterVolley(s) {
+  const p = s.player;
+  const fan = s.pshots.filter((x) => x.fling);
+  if (fan.length < 7) return -400;
+  let out = 0;
+  let striking = 0;
+  for (const f of fan) {
+    const d = Math.hypot(f.x - p.x, f.y - p.y);
+    if (d > 90 && d < 380) out += 1;
+    if (s.enemies.some((e) => Math.hypot(e.x - f.x, e.y - f.y) < e.r + 40)) striking += 1;
+  }
+  return out * 14 + Math.min(striking, 4) * 60 + (s.ebullets.length >= 60 ? 80 : -150);
+}
+
 /** How each scene drives the bot, which waves it rates, and how it rates a frame. */
 const SCENES = {
   cover: {
     style: { flingHeat: 0.92, caution: 1.1 }, maxSteps: 60 * 420, untilWave: 13,
-    rate: (s) => (s.wave.number < 8 ? -1 : intensity(s)),
+    rate: (s) => (s.wave.number < 8 ? -1 : intensity(s) + counterVolley(s)),
   },
   boss: {
     style: { flingHeat: 0.85, caution: 1.2 }, maxSteps: 60 * 420, untilWave: 11,
@@ -34,7 +49,11 @@ const SCENES = {
       const boss = s.enemies.find((e) => e.boss);
       if (!boss || boss.intro > 0 || s.wave.number !== 10 || boss.phase !== 1 || s.player.inv > 0) return -1;
       const frac = boss.hp / boss.maxHp;
-      return Math.min(s.ebullets.length, 300) * 2 + (boss.phase >= 1 ? 80 : 0) + (frac > 0.38 && frac < 0.62 ? 400 : 0) + s.halo.length * 8 + s.enemies.length * 6 + s.popups.length * 3;
+      // The boss up and centre, its eye clear of its own spiral.
+      if (s.ebullets.length < 90 || s.popups.some((u) => u.text.startsWith('PHASE'))) return 0;
+      const placed = Math.abs(boss.x - 640) < 200 && boss.y > 190 && boss.y < 380 ? 700 : 0;
+      const crowd = s.ebullets.filter((b) => Math.hypot(b.x - boss.x, b.y - boss.y) < boss.r + 10).length * 80;
+      return placed - crowd + Math.min(s.ebullets.length, 300) * 2 + (boss.phase >= 1 ? 80 : 0) + (frac > 0.38 && frac < 0.62 ? 400 : 0) + s.halo.length * 8 + s.enemies.length * 6 + s.popups.length * 3;
     },
   },
   draft: {

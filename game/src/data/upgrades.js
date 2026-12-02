@@ -8,9 +8,9 @@ export const UPGRADES = {
   twinBarrel: { name: 'TWIN BARREL', icon: '=', max: 2, text: '+1 parallel shot', apply: (b) => { b.barrels += 1; } },
   hotRounds: { name: 'HOT ROUNDS', icon: '!', max: 3, text: 'Shots deal +1 damage', apply: (b) => { b.shotDamage += 1; } },
   quickTrigger: { name: 'QUICK TRIGGER', icon: '>', max: 3, text: 'Fire rate +18%', apply: (b) => { b.fireRate *= 1.18; } },
-  burnDash: { name: 'BURN DASH', icon: '~', max: 2, text: 'Dash cools 30% faster and burns', apply: (b) => { b.dashCooldown *= 0.7; b.dashBurn += 4; } },
+  burnDash: { name: 'BURN DASH', icon: '~', max: 2, text: 'Faster dash that burns foes', apply: (b) => { b.dashCooldown *= 0.7; b.dashBurn += 4; } },
   ricochet: { name: 'RICOCHET FLING', icon: '%', max: 2, text: 'Flung bullets bounce +2 walls', apply: (b) => { b.flingBounces += 2; } },
-  grazeEngine: { name: 'GRAZE ENGINE', icon: '^', max: 3, text: 'Graze pays x2 and cools halo', apply: (b) => { b.grazeScale *= 2; } },
+  grazeEngine: { name: 'GRAZE ENGINE', icon: '^', max: 3, text: 'Graze pays ×2 and cools halo', apply: (b) => { b.grazeScale *= 2; } },
   secondWind: { name: 'SECOND WIND', icon: '+', max: 2, text: '+1 ship now', apply: (b, player) => { player.lives += 1; } },
 };
 
